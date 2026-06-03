@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>16xnet — Horizontal vs Vertical</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0f172a;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  h1 {
+    color: #e2e8f0;
+    font-size: 22px;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .sub {
+    color: #64748b;
+    font-size: 13px;
+    text-align: center;
+    margin-bottom: 48px;
+    line-height: 1.6;
+  }
+  .karty {
+    display: flex;
+    gap: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .karta {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 32px 28px;
+    width: 300px;
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.15s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .karta:hover {
+    border-color: #60a5fa;
+    transform: translateY(-3px);
+  }
+  .ikona {
+    font-size: 36px;
+  }
+  .karta-nazov {
+    color: #e2e8f0;
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .karta-popis {
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .tag {
+    display: inline-block;
+    background: #0f172a;
+    color: #60a5fa;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid #334155;
+    width: fit-content;
+  }
+  footer {
+    margin-top: 56px;
+    color: #334155;
+    font-size: 11px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<h1>Neural Network — Horizontal vs Vertical</h1>
+<p class="sub">
+  A small neural network (16 → 8 → 8 → 1) trained to recognize<br>
+  horizontal and vertical lines drawn on a 4×4 pixel grid.
+</p>
+
+<div class="karty">
+
+  <a class="karta" href="web/index.html">
+    <div class="ikona">✏️</div>
+    <div class="karta-nazov">Try it yourself</div>
+    <div class="karta-popis">
+      Draw a pattern on the 4×4 grid and let the neural network classify it
+      as horizontal, vertical, or uncertain.
+    </div>
+    <span class="tag">interactive</span>
+  </a>
+
+  <a class="karta" href="vizualizacia_interaktiv.html">
+    <div class="ikona">🧠</div>
+    <div class="karta-nazov">Network visualization</div>
+    <div class="karta-popis">
+      See inside the network — watch signal flow through neurons and connections
+      in real time as you toggle inputs. Includes full math breakdown below.
+    </div>
+    <span class="tag">interactive · full detail</span>
+  </a>
+
+  <a class="karta" href="vizualizacia.html">
+    <div class="ikona">📊</div>
+    <div class="karta-nazov">Weight visualization</div>
+    <div class="karta-popis">
+      Static view of all trained weights — color and thickness represent
+      the strength and sign of each connection.
+    </div>
+    <span class="tag">static</span>
+  </a>
+
+</div>
+
+<footer>
+  16xnet_hor_ver &nbsp;·&nbsp; marcelhason.github.io
+</footer>
+
+</body>
+</html>
