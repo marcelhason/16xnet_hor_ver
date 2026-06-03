@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horizontálna vs Vertikálna 4×4</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .app {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            text-align: center;
+            width: 320px;
+        }
+        h1 { font-size: 17px; margin-bottom: 6px; color: #333; }
+        .podtitulok { font-size: 12px; color: #999; margin-bottom: 20px; }
+        .mriezka {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            gap: 4px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        .pixel {
+            width: 60px; height: 60px;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.08s;
+            user-select: none;
+        }
+        .pixel.on { background: #1a1a1a; border-color: #1a1a1a; }
+        .pixel:hover { opacity: 0.75; }
+        .tlacidla { display: flex; flex-direction: column; gap: 8px; }
+        button {
+            padding: 10px 16px; border: none; border-radius: 8px;
+            font-size: 14px; font-weight: bold; cursor: pointer;
+            transition: opacity 0.15s;
+        }
+        button:hover  { opacity: 0.85; }
+        button:active { opacity: 0.70; }
+        .btn-vyhodnot { background: #e1e1e1; color: #333; }
+        .btn-reset { background: #f5f5f5; color: #888; font-weight: normal; font-size: 12px; }
+        .status {
+            margin-top: 16px; padding: 12px;
+            border-radius: 8px; font-size: 15px; font-weight: bold;
+            min-height: 48px; display: flex; align-items: center; justify-content: center;
+            transition: background 0.2s, color 0.2s;
+            background: #f9f9f9; color: #888;
+        }
+        .status.vertikalna   { color: #1a6b1a; background: #f0fff0; }
+        .status.horizontalna { color: #1a3a6b; background: #eef5ff; }
+        .status.neiste       { color: #7a5c00; background: #fffbea; }
+    </style>
+</head>
+<body>
+<div class="app">
+    <h1>Horizontálna vs Vertikálna</h1>
+    <p class="podtitulok">Nakresli čiaru na mriežke 4×4</p>
+    <div class="mriezka" id="mriezka"></div>
+    <div class="tlacidla">
+        <button class="btn-vyhodnot" onclick="vyhodnot()">VYHODNOŤ</button>
+        <button class="btn-reset" onclick="resetMriezky()">Reset mriežky</button>
+    </div>
+    <div class="status" id="status">Nakresli vzor a stlač Vyhodnoť</div>
+</div>
+
+<script>
+const VRSTVY = [
+  {
+    W: [
+      [-0.5404254794120789,0.022507911548018456,-0.318962424993515,0.332588255405426,-0.11217164993286133,-0.262301504611969,0.4745662212371826,0.23019015789031982],
+      [0.7073063850402832,-0.7423352003097534,0.3166865110397339,-0.5111432671546936,-1.3947855234146118,0.12520720064640045,0.4551498293876648,0.8070068359375],
+      [-0.881632387638092,0.6436521410942078,-0.37122368812561035,0.03722912818193436,-0.3352431356906891,0.6511532664299011,-0.04189598560333252,-0.16593743860721588],
+      [-0.7476466298103333,-0.36496561765670776,0.36822590231895447,0.8690358996391296,0.28856897354125977,0.007308328058570623,-0.7726548910140991,0.7833009362220764],
+      [0.22080941498279572,0.23541496694087982,-0.17635758221149445,1.0326780080795288,-0.4603453576564789,0.05960814282298088,0.8114237785339355,0.41021138429641724],
+      [0.859096109867096,-0.6582716703414917,0.29870280623435974,0.4227696657180786,-0.36238276958465576,0.5887824892997742,-0.7750474214553833,0.38442227244377136],
+      [-0.5353691577911377,0.5400253534317017,-0.5540256500244141,-0.21567963063716888,-0.9633235335350037,0.22971826791763306,-0.35054323077201843,0.5387537479400635],
+      [-0.253164142370224,-0.4518583416938782,0.6253034472465515,0.5410298705101013,0.6931068301200867,-0.01981949433684349,0.04039502143859863,0.595697283744812],
+      [0.02804621495306492,0.32239586114883423,0.3435649871826172,0.23087278008460999,0.6655502319335938,-0.281964510679245,0.5477407574653625,-0.1745000034570694],
+      [0.5670195817947388,-0.6574532985687256,0.5876405239105225,-0.8074024319648743,0.3383641242980957,-0.9130145311355591,0.5776746869087219,0.031419698148965836],
+      [0.16332149505615234,0.6416980624198914,-0.31552067399024963,-1.3974182605743408,0.5531448125839233,-0.8492919206619263,0.8081852793693542,-0.307805597782135],
+      [0.3646576404571533,-0.6258047819137573,0.28405171632766724,0.07381607592105865,0.27433153986930847,-0.6638455986976624,0.3390960693359375,0.3428671658039093],
+      [-0.6088025569915771,0.2531387507915497,0.0277329683303833,0.8507578372955322,-0.4515313506126404,0.0023033474572002888,0.483267217874527,0.5375425815582275],
+      [0.6043159365653992,-0.7182060480117798,0.022074051201343536,-0.1787731796503067,-0.29573917388916016,0.28737539052963257,-0.45156461000442505,0.8302539587020874],
+      [-0.7879233360290527,0.6150131821632385,0.006868261378258467,0.07370836287736893,-0.21467438340187073,0.5670166015625,-0.6533170342445374,0.28665149211883545],
+      [-0.40017029643058777,-0.3759971857070923,0.18664483726024628,0.9900785684585571,-0.05511768162250519,0.14526306092739105,0.4598458707332611,0.16576582193374634]
+    ],
+    b: [0.18368463218212128,0.07739780843257904,0.0025822753086686134,0.17842529714107513,0.2698792815208435,0.49213600158691406,0.19418884813785553,0.33294427394866943],
+    akt: 'relu'
+  },
+  {
+    W: [
+      [0.44728347659111023,0.42339256405830383,-0.06347963958978653,-0.18213345110416412,0.850267231464386,0.37773415446281433,0.5138139724731445,-1.0540159940719604],
+      [-0.10002510249614716,-0.3757522702217102,-0.1177910566329956,-0.7244583368301392,0.8801621794700623,0.9796171188354492,-0.22701726853847504,1.0615895986557007],
+      [0.2569873332977295,-0.15870094299316406,-0.8243323564529419,-0.16511192917823792,0.182038813829422,0.8583792448043823,0.5607113242149353,-0.22140666842460632],
+      [0.48445284366607666,-0.5277376174926758,0.3758339285850525,-1.0073292255401611,-0.8675497770309448,-0.1374584436416626,0.897464394569397,0.2859377861022949],
+      [0.17643937468528748,0.6033837199211121,-1.2648719549179077,1.0859060287475586,-0.18237772583961487,0.7207112312316895,-0.3866099715232849,-0.25625863671302795],
+      [0.37134405970573425,-0.7918428182601929,0.6300387382507324,0.6240569949150085,0.32313069701194763,-0.9607477784156799,-0.8963234424591064,-0.4067683517932892],
+      [-0.17553476989269257,0.7538054585456848,-0.3172518014907837,0.8928191065788269,-0.5399817228317261,0.24163596332073212,0.09403207153081894,0.8057518601417542],
+      [0.12088320404291153,-0.5112753510475159,0.7314950823783875,-0.3290032744407654,-0.04768821597099304,0.6945759057998657,0.06332661211490631,-0.41243770718574524]
+    ],
+    b: [0.08930867165327072,-0.09032807499170303,0.24931062757968903,0.25874730944633484,0.11984153836965561,0.21910174190998077,-0.01738261617720127,0.17608670890331268],
+    akt: 'relu'
+  },
+  {
+    W: [[-0.015477953478693962],[-1.3158284425735474],[-1.2221941947937012],[-0.8427827954292297],[1.5357617139816284],[0.6070664525032043],[0.8433931469917297],[0.8386996388435364]],
+    b: [-0.08979324251413345],
+    akt: 'sigmoid'
+  }
+];
+
+function relu(x)    { return Math.max(0, x); }
+function sigmoid(x) { return 1 / (1 + Math.exp(-x)); }
+
+function predikuj(vstup) {
+    let a = vstup;
+    for (const v of VRSTVY) {
+        a = v.b.map((bias, j) => {
+            const suma = a.reduce((s, xi, i) => s + xi * v.W[i][j], bias);
+            return v.akt === 'relu' ? relu(suma) : sigmoid(suma);
+        });
+    }
+    return a[0];
+}
+
+const pixely = new Array(16).fill(0);
+const mriezka = document.getElementById('mriezka');
+for (let i = 0; i < 16; i++) {
+    const div = document.createElement('div');
+    div.className = 'pixel';
+    div.addEventListener('click', () => {
+        pixely[i] ^= 1;
+        div.classList.toggle('on', pixely[i] === 1);
+    });
+    mriezka.appendChild(div);
+}
+
+function vyhodnot() {
+    const p = predikuj(pixely) * 100;
+    const el = document.getElementById('status');
+    if (p > 65) {
+        el.textContent = `VERTIKALNA  (${p.toFixed(1)} %)`;
+        el.className = 'status vertikalna';
+    } else if (p < 35) {
+        el.textContent = `HORIZONTALNA  (${(100 - p).toFixed(1)} %)`;
+        el.className = 'status horizontalna';
+    } else {
+        el.textContent = `NEISTE  (${p.toFixed(1)} % ver / ${(100-p).toFixed(1)} % hor)`;
+        el.className = 'status neiste';
+    }
+}
+
+function resetMriezky() {
+    pixely.fill(0);
+    document.querySelectorAll('.pixel').forEach(el => el.classList.remove('on'));
+    const el = document.getElementById('status');
+    el.textContent = 'Nakresli vzor a stlač Vyhodnoť';
+    el.className = 'status';
+}
+</script>
+
+</body>
+
+</html>

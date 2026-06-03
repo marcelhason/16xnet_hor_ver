@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horizontálna vs Vertikálna 4×4</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .app {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            text-align: center;
+            width: 320px;
+        }
+
+        h1 {
+            font-size: 17px;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .podtitulok {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 20px;
+        }
+
+        .mriezka {
+            display: grid;
+            grid-template-columns: repeat(4, 60px);
+            gap: 4px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .pixel {
+            width: 60px;
+            height: 60px;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.08s;
+            user-select: none;
+        }
+
+        .pixel.on {
+            background: #1a1a1a;
+            border-color: #1a1a1a;
+        }
+
+        .pixel:hover { opacity: 0.75; }
+
+        .tlacidla {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        button {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        button:hover  { opacity: 0.85; }
+        button:active { opacity: 0.7; }
+
+        .btn-vyhodnot { background: #e1e1e1; color: #333; }
+
+        .btn-skupina {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-ver {
+            flex: 1;
+            background: #ccffcc;
+            color: #1a6b1a;
+        }
+
+        .btn-hor {
+            flex: 1;
+            background: #cce5ff;
+            color: #1a3a6b;
+        }
+
+        .btn-reset {
+            background: #f5f5f5;
+            color: #888;
+            font-weight: normal;
+            font-size: 12px;
+        }
+
+        .status {
+            margin-top: 16px;
+            padding: 12px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            color: #555;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .status.vertikalna   { color: #1a6b1a; background: #f0fff0; }
+        .status.horizontalna { color: #1a3a6b; background: #eef5ff; }
+        .status.neiste       { color: #7a5c00; background: #fffbea; }
+        .status.info         { color: #888; background: #f9f9f9; }
+        .status.chyba        { color: #cc0000; background: #fff0f0; }
+
+        .nacitavanie {
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 8px;
+            min-height: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <h1>Horizontálna vs Vertikálna</h1>
+        <p class="podtitulok">Nakresli čiaru na mriežke 4×4</p>
+
+        <div class="mriezka" id="mriezka"></div>
+
+        <div class="tlacidla">
+            <button class="btn-vyhodnot" onclick="vyhodnot()">VYHODNOŤ</button>
+            <div class="btn-skupina">
+                <button class="btn-ver" onclick="trenuj(1)">Uč sa: VERTIKÁLNA</button>
+                <button class="btn-hor" onclick="trenuj(0)">Uč sa: HORIZONTÁLNA</button>
+            </div>
+            <button class="btn-reset" onclick="resetMriezky()">Reset mriežky</button>
+        </div>
+
+        <div class="status info" id="status">Nakresli vzor a vyhodnoť...</div>
+        <div class="nacitavanie" id="nacitavanie"></div>
+    </div>
+
+    <script>
+        const pixely = new Array(16).fill(0);
+
+        const mriezka = document.getElementById('mriezka');
+        for (let i = 0; i < 16; i++) {
+            const div = document.createElement('div');
+            div.className = 'pixel';
+            div.addEventListener('click', () => {
+                pixely[i] ^= 1;
+                div.classList.toggle('on', pixely[i] === 1);
+            });
+            mriezka.appendChild(div);
+        }
+
+        function nastavStatus(text, typ = 'info') {
+            const el = document.getElementById('status');
+            el.textContent = text;
+            el.className = 'status ' + typ;
+        }
+
+        function nastavNacitavanie(text) {
+            document.getElementById('nacitavanie').textContent = text;
+        }
+
+        async function vyhodnot() {
+            nastavStatus('Vyhodnocujem...', 'info');
+            nastavNacitavanie('');
+            try {
+                const res = await fetch('/vyhodnot', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pixely })
+                });
+                const data = await res.json();
+                nastavStatus(data.vysledok, data.typ);
+            } catch (e) {
+                nastavStatus('Chyba spojenia so serverom.', 'chyba');
+            }
+        }
+
+        async function trenuj(label) {
+            const nazov = label === 1 ? 'VERTIKÁLNA' : 'HORIZONTÁLNA';
+            nastavStatus(`Učím sa (${nazov})...`, 'info');
+            nastavNacitavanie('Tréning môže trvať chvíľu...');
+            try {
+                const res = await fetch('/trenuj', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ pixely, label })
+                });
+                const data = await res.json();
+                nastavStatus(data.vysledok, data.typ);
+                nastavNacitavanie(`Model pretrénovaný na ${data.pocet_vzorov} vzoroch.`);
+            } catch (e) {
+                nastavStatus('Chyba spojenia so serverom.', 'chyba');
+                nastavNacitavanie('');
+            }
+        }
+
+        function resetMriezky() {
+            pixely.fill(0);
+            document.querySelectorAll('.pixel').forEach(el => el.classList.remove('on'));
+            nastavStatus('Mriežka vyčistená.', 'info');
+            nastavNacitavanie('');
+        }
+    </script>
+</body>
+</html>
